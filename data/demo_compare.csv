@@ -1,0 +1,13 @@
+applicant_id,annual_income,credit_score,employment_sector,years_employed,loan_default
+101,48000,715,Technology,8,0
+102,,695,Healthcare,4,0
+103,52000,,Retail,12,0
+104,10000000,705,Technology,2,1
+105,41000,640,,6,0
+106,39500,720,Healthcare,15,0
+107,,680,Technology,1,0
+108,55000,750,Retail,10,0
+109,43000,,,5,0
+110,62000,805,Public,20,0
+111,46500,665,,3,1
+112,51000,735,Manufacturing,7,0

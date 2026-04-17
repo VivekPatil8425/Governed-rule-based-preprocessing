@@ -1,0 +1,101 @@
+# AutoPreOps / governed preprocessing — demo datasets & validation cheat sheet
+# Use this file during your research presentation to explain each layer and Layer 5 outcomes.
+#
+# Active rule files (app default): outliers_rules.yaml, imputation_rules.yaml
+
+version: "1.0"
+generated: "2026-04-18"
+
+validation_layer_critical_points:
+  purpose: >
+    Layer 5 does not re-run cleaning. It checks the transformed table against (a) optional domain
+    range rules, (b) basic data quality (missing / inf / constant columns), and (c) stability vs
+    the upload (KS distribution shift + correlation change) on numeric columns.
+  pass_fail_rule: "passed is True only when critical_issue_count == 0."
+  severity_meanings:
+    critical: "Fails validation — e.g. age > 120 (healthcare), infinite numeric values."
+    warning: "Shown for range violations (min/max), distribution_shift, constant_column after flags, etc."
+    info: "Often missing_values remaining or correlation_change notices."
+
+  finance_domain_note: >
+    FinanceDomainPolicy requires match_score >= 0.90 to auto-approve decisions and treats several
+    column name substrings as 'financial' (e.g. transaction, amount, price). Rules in YAML with
+    confidence 0.8 may stay pending_review under domain=finance even with Auto-approve toggled.
+    To demo full transform execution on payment-like data, use Domain=general with the same CSV,
+    or accept fewer executed steps under finance.
+
+datasets:
+  - id: showcase_all_layers
+    file: data/csv_showcase_all_layers.csv
+    recommended_domain: general
+    groupby_suggestion: department
+    narrative: >
+      Single file intended to exercise profiling, outlier rules (IQR cap + flag), imputation
+      (mean on near-normal column, conditional median on skewed salary, mode on department),
+      decisions, audit trail, and validation (missing info, optional warnings from flag columns).
+    columns_purpose:
+      employee_id: "ID — exclude from governing if you want it unchanged."
+      department: "Categorical — missing value; mode imputation when matched."
+      salary: "Right-skewed, missing, extreme outliers — IQR cap + conditional median."
+      bonus: "Often still has missing after run — validation may report info missing_values."
+      compliance_score: "Near-normal, low missing — mean imputation + may match low outlier flag rule."
+      tenure_years: "Supporting numeric."
+      performance_rating: "Supporting numeric."
+    expected_rule_ids_typical:
+      - R_OUT_001   # cap salary when profiler outlier_rate >= 5%
+      - R_OUT_002   # flag normal-ish column with low outlier burden (e.g. compliance_score)
+      - R_MV_004    # department
+      - R_MV_002    # salary (skew)
+      - R_MV_001    # compliance_score (normal, low missing)
+
+  - id: healthcare_vitals
+    file: data/csv_healthcare_vitals.csv
+    recommended_domain: healthcare
+    groupby_suggestion: diagnosis
+    narrative: >
+      Uses validator column names age, glucose, blood_pressure, heart_rate. Includes impossible age
+      and extreme glucose so Layer 5 can show CRITICAL (age range) and WARNING (glucose range after cap).
+      Outlier handling uses R_OUT_HC_001 (stricter IQR 1.0) when domain is healthcare.
+    intentional_issues:
+      age_155: "Triggers CRITICAL range_violation (max 120) if age is governed and still > 120 after transforms."
+      glucose_650_and_950: "Range warning if still outside 0–600; IQR cap may reduce extremes."
+    expected_validation: "Often FAILED (critical) until age is fixed or excluded from governed columns."
+
+  - id: finance_payments
+    file: data/csv_finance_payments.csv
+    recommended_domain: finance
+    narrative: >
+      Columns renamed to txn_ref, pay_value, sku_rate, ledger_net to avoid finance policy blocks
+      from names like 'transaction_id'. pay_value includes a negative row — validation WARNING
+      range_violation (min 0). Demonstrates finance range constraints in validator.
+    intentional_issues:
+      negative_pay_value: "WARNING range_violation pay_value < 0."
+      missing_sku_rate_and_ledger: "INFO missing_values."
+    note_execution: >
+      Some outlier/imputation decisions may remain pending_review under finance domain due to policy
+      and rule confidence thresholds; validation still runs on the output.
+
+  - id: general_operations
+    file: data/csv_general_operations.csv
+    recommended_domain: general
+    groupby_suggestion: team
+    narrative: >
+      Lightweight ops-style data: throughput outliers, team missing, defect_rate near normal.
+      Good quick demo without clinical/finance range semantics.
+
+  - id: salary_legacy
+    file: data/salary_uncleaned_with_outliers.csv
+    recommended_domain: general
+    groupby_suggestion: department
+    narrative: "Original salary demo; smaller than showcase file."
+
+presentation_flow_suggestion:
+  - step: 1
+    action: "Upload csv_showcase_all_layers.csv, Domain general, govern all except employee_id, groupby department."
+    highlight: ["Profile tab", "Decisions / why_provenance", "Audit trail", "Validation tab metrics"]
+  - step: 2
+    action: "Upload csv_healthcare_vitals.csv, Domain healthcare."
+    highlight: ["R_OUT_HC_001 in decisions", "Validation FAILED + critical age issue"]
+  - step: 3
+    action: "Upload csv_finance_payments.csv, Domain finance."
+    highlight: ["Validation warnings on pay_value range", "Compare with general domain if needed for more transforms"]

@@ -1,0 +1,116 @@
+# Outlier rules (Layer 2). Conditions use metrics from Layer 1 (DataProfiler), especially
+# `outlier_rate` on each column profile — matching only proceeds when the profiler has
+# computed that rate (numeric columns). Cap vs flag branches depend on that rate and distribution_type.
+
+- rule_id: R_OUT_001
+  stage: outliers
+  priority: 1
+  condition:
+    column: null
+    dtype: numeric
+    missing_rate: null
+    skewness: null
+    # Profiler-derived: cap only when at least 5% of values are flagged as outliers in Layer 1
+    outlier_rate: '>=0.05'
+    cardinality: null
+    distribution_type: null
+    domain_field: null
+    domain_values: null
+  action:
+    type: cap_outliers
+    parameters:
+      method: iqr
+      threshold: 1.5
+    groupby: null
+  justification:
+    statistical: >-
+      Selected IQR method because it focuses on the middle 50% of applicants, ensuring that extreme
+      wealth outliers (like billionaires) do not distort the financial profile of typical loan applicants.
+      This action runs only when Layer 1 profiling reports outlier_rate >= 5%, so the decision to cap
+      is driven by observed contamination in the data, not an arbitrary default.
+    domain: >-
+      Finance and loan-underwriting contexts: preserve representativeness for typical applicants while
+      limiting the leverage of extreme values on downstream risk signals.
+    validated_by: Layer 1 column profile (outlier_rate, dtype)
+    references: []
+  confidence_score: 0.8
+  version: '1.0'
+  created_date: '2026-04-11T03:20:08.924468'
+  author: system
+  status: active
+  dependencies: []
+  conflicts_with: []
+  domain: general
+
+# Healthcare: stricter IQR multiplier; wins over R_OUT_001 when framework domain is healthcare (higher priority).
+- rule_id: R_OUT_HC_001
+  stage: outliers
+  priority: 10
+  condition:
+    column: null
+    dtype: numeric
+    missing_rate: null
+    skewness: null
+    outlier_rate: '>=0.05'
+    cardinality: null
+    distribution_type: null
+    domain_field: null
+    domain_values: null
+  action:
+    type: cap_outliers
+    parameters:
+      method: iqr
+      threshold: 1.0
+    groupby: null
+  justification:
+    statistical: >-
+      Medical data requires tighter validation; even small deviations in patient vitals could be clinically
+      significant and must be flagged immediately. IQR capping uses threshold 1.0 (stricter than the 1.5
+      default) so fences sit closer to the middle 50%. As with R_OUT_001, this applies only when Layer 1
+      profiling reports outlier_rate >= 5%, linking the cap decision to profiler-detected outlier burden.
+    domain: >-
+      Healthcare: vitals and labs warrant narrower tolerance bands than generic financial skew adjustments.
+    validated_by: Layer 1 column profile (outlier_rate, dtype)
+    references: []
+  confidence_score: 0.82
+  version: '1.0'
+  created_date: '2026-04-18T00:00:00'
+  author: system
+  status: active
+  dependencies: []
+  conflicts_with: []
+  domain: healthcare
+
+- rule_id: R_OUT_002
+  stage: outliers
+  priority: 2
+  condition:
+    column: null
+    dtype: numeric
+    missing_rate: null
+    skewness: null
+    # Profiler-derived: low outlier burden — prefer human review over automatic capping
+    outlier_rate: <0.05
+    cardinality: null
+    distribution_type: normal
+    domain_field: null
+    domain_values: null
+  action:
+    type: flag_for_review
+    parameters: {}
+    groupby: null
+  justification:
+    statistical: >-
+      When Layer 1 reports outlier_rate below 5% and the column is treated as approximately normal,
+      extremes may be rare but legitimate; flag for review instead of capping so domain experts can decide.
+    domain: Domain expert should verify before removal or capping.
+    validated_by: Layer 1 column profile (outlier_rate, distribution_type)
+    references: []
+  confidence_score: 0.85
+  version: '1.0'
+  created_date: '2026-04-11T03:20:08.924471'
+  author: system
+  status: active
+  dependencies: []
+  conflicts_with: []
+  domain: general

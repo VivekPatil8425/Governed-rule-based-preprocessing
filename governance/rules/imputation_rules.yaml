@@ -1,0 +1,152 @@
+- rule_id: R_MV_001
+  stage: imputation
+  priority: 1
+  condition:
+    column: null
+    dtype: numeric
+    missing_rate: <=0.05
+    skewness: null
+    outlier_rate: null
+    cardinality: null
+    distribution_type: normal
+    domain_field: null
+    domain_values: null
+  action:
+    type: mean_imputation
+    parameters: {}
+    groupby: null
+  justification:
+    statistical: Mean is unbiased for normal distributions with low missing rates
+    domain: null
+    validated_by: Statistical best practices
+    references: []
+  confidence_score: 0.9
+  version: '1.0'
+  created_date: '2026-04-11T03:20:08.924415'
+  author: system
+  status: active
+  dependencies: []
+  conflicts_with: []
+  domain: general
+- rule_id: R_MV_002
+  stage: imputation
+  priority: 2
+  condition:
+    column: null
+    dtype: numeric
+    missing_rate: <=0.4
+    skewness: '>=1'
+    outlier_rate: null
+    cardinality: null
+    distribution_type: null
+    domain_field: null
+    domain_values: null
+  action:
+    type: conditional_median
+    parameters:
+      method: groupby
+    groupby: null
+  justification:
+    statistical: Group-wise median is robust under skew; falls back to global median without groupby
+    domain: Suited to salary and similar right-skewed numerics when a grouping column is available
+    validated_by: null
+    references: []
+  confidence_score: 0.85
+  version: '1.0'
+  created_date: '2026-04-11T03:20:08.924425'
+  author: system
+  status: active
+  dependencies: []
+  conflicts_with: []
+  domain: general
+- rule_id: R_MV_003
+  stage: imputation
+  priority: 3
+  condition:
+    column: null
+    dtype: numeric
+    missing_rate: <=0.4
+    skewness: null
+    outlier_rate: null
+    cardinality: null
+    distribution_type: null
+    domain_field: null
+    domain_values: null
+  action:
+    type: conditional_median
+    parameters:
+      method: groupby
+    groupby: null
+  justification:
+    statistical: Group-wise imputation preserves subgroup distributions
+    domain: Clinical variables differ by diagnosis/subgroup
+    validated_by: MIMIC-III Study
+    references: []
+  confidence_score: 0.88
+  version: '1.0'
+  created_date: '2026-04-11T03:20:08.924429'
+  author: system
+  status: active
+  dependencies: []
+  conflicts_with: []
+  domain: healthcare
+- rule_id: R_MV_004
+  stage: imputation
+  priority: 4
+  condition:
+    column: null
+    dtype: categorical
+    missing_rate: <=0.3
+    skewness: null
+    outlier_rate: null
+    cardinality: null
+    distribution_type: null
+    domain_field: null
+    domain_values: null
+  action:
+    type: mode_imputation
+    parameters: {}
+    groupby: null
+  justification:
+    statistical: Mode preserves most common category
+    domain: Suitable for categorical variables with dominant category
+    validated_by: null
+    references: []
+  confidence_score: 0.75
+  version: '1.0'
+  created_date: '2026-04-11T03:20:08.924433'
+  author: system
+  status: active
+  dependencies: []
+  conflicts_with: []
+  domain: general
+- rule_id: R_MV_005
+  stage: imputation
+  priority: 5
+  condition:
+    column: null
+    dtype: null
+    missing_rate: '>0.4'
+    skewness: null
+    outlier_rate: null
+    cardinality: null
+    distribution_type: null
+    domain_field: null
+    domain_values: null
+  action:
+    type: flag_high_missing
+    parameters: {}
+    groupby: null
+  justification:
+    statistical: High missing rates may indicate systematic issues
+    domain: Requires domain expert review before imputation
+    validated_by: null
+    references: []
+  confidence_score: 0.95
+  version: '1.0'
+  created_date: '2026-04-11T03:20:08.924464'
+  author: system
+  status: active
+  dependencies: []
+  conflicts_with: []
+  domain: general

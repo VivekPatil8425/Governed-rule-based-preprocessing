@@ -1,0 +1,60 @@
+- rule_id: R_SCALE_001
+  stage: scaling
+  priority: 1
+  condition:
+    column: null
+    dtype: numeric
+    missing_rate: null
+    skewness: null
+    outlier_rate: null
+    cardinality: null
+    distribution_type: normal
+    domain_field: null
+    domain_values: null
+  action:
+    type: standard_scaling
+    parameters: {}
+    groupby: null
+  justification:
+    statistical: Z-score normalization for normal distributions
+    domain: Preserves distribution shape
+    validated_by: null
+    references: []
+  confidence_score: 0.9
+  version: '1.0'
+  created_date: '2026-04-11T03:20:08.924474'
+  author: system
+  status: active
+  dependencies: []
+  conflicts_with: []
+  domain: general
+- rule_id: R_SCALE_002
+  stage: scaling
+  priority: 2
+  condition:
+    column: null
+    dtype: numeric
+    missing_rate: null
+    skewness: '>=1'
+    outlier_rate: null
+    cardinality: null
+    distribution_type: null
+    domain_field: null
+    domain_values: null
+  action:
+    type: robust_scaling
+    parameters: {}
+    groupby: null
+  justification:
+    statistical: Robust scaler uses median and IQR, less sensitive to outliers
+    domain: Appropriate for skewed distributions
+    validated_by: null
+    references: []
+  confidence_score: 0.85
+  version: '1.0'
+  created_date: '2026-04-11T03:20:08.924478'
+  author: system
+  status: active
+  dependencies: []
+  conflicts_with: []
+  domain: general

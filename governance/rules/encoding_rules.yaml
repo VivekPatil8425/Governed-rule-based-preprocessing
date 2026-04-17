@@ -1,0 +1,60 @@
+- rule_id: R_ENC_001
+  stage: encoding
+  priority: 1
+  condition:
+    column: null
+    dtype: categorical
+    missing_rate: null
+    skewness: null
+    outlier_rate: null
+    cardinality: <=10
+    distribution_type: null
+    domain_field: null
+    domain_values: null
+  action:
+    type: onehot_encoding
+    parameters: {}
+    groupby: null
+  justification:
+    statistical: One-hot encoding for low-cardinality categorical variables
+    domain: Prevents ordinal assumptions
+    validated_by: null
+    references: []
+  confidence_score: 0.9
+  version: '1.0'
+  created_date: '2026-04-11T03:20:08.924481'
+  author: system
+  status: active
+  dependencies: []
+  conflicts_with: []
+  domain: general
+- rule_id: R_ENC_002
+  stage: encoding
+  priority: 2
+  condition:
+    column: null
+    dtype: categorical
+    missing_rate: null
+    skewness: null
+    outlier_rate: null
+    cardinality: '>10'
+    distribution_type: null
+    domain_field: null
+    domain_values: null
+  action:
+    type: target_encoding
+    parameters: {}
+    groupby: null
+  justification:
+    statistical: Target encoding for high-cardinality variables
+    domain: Reduces dimensionality while preserving information
+    validated_by: null
+    references: []
+  confidence_score: 0.75
+  version: '1.0'
+  created_date: '2026-04-11T03:20:08.924484'
+  author: system
+  status: active
+  dependencies: []
+  conflicts_with: []
+  domain: general

@@ -1,0 +1,14 @@
+# Render.com Blueprint — deploy as a Docker web service
+# https://render.com/docs/blueprint-spec
+#
+# After pushing this repo to GitHub: New → Blueprint → select repo → apply.
+# Or: New → Web Service → Docker, root directory = this project.
+
+services:
+  - type: web
+    name: governed-preprocessing
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /_stcore/health
